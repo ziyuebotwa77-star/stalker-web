@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stalker Tools — IqbalDev</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root { 
+    --bg: #f4f2ec; 
+    --cd: #ffffff; 
+    --fg: #000000;
+    --mut: #333333;
+    --ln: #000000; 
+    --ac: #ff4d28; 
+    --yl: #ffde00; 
+    --ok: #00c853;
+    --sh: 6px 6px 0px #000000; 
+    --sh-sm: 3px 3px 0px #000000; 
+    --bd: 2.5px solid #000000; 
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Space Grotesk', sans-serif; border-radius: 0 !important; }
+  
+  body { 
+    background: var(--bg); 
+    background-image: radial-gradient(var(--ln) 1px, transparent 1px); 
+    background-size: 24px 24px; 
+    padding: 20px; color: var(--fg); 
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    overflow-x: hidden;
+  }
+  
+  .box { 
+    max-width: 600px; 
+    width: 100%;
+    margin-top: 20px; 
+    background: var(--cd); 
+    border: var(--bd); 
+    box-shadow: var(--sh); 
+    padding: 30px; 
+    position: relative;
+  }
+
+  .brand-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    margin-bottom: 24px; border-bottom: 2px dashed var(--ln); padding-bottom: 16px; flex-wrap: wrap;
+  }
+  .brand-left { display: flex; align-items: center; gap: 12px; }
+  .avatar {
+    width: 46px; height: 46px; background: var(--ac); color: #fff;
+    border: var(--bd); box-shadow: var(--sh-sm); display: grid; place-items: center;
+    font: 700 18px 'JetBrains Mono', monospace; overflow: hidden;
+  }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .brand-name {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 20px; font-weight: 700; text-transform: uppercase; letter-spacing: -0.5px;
+  }
+  .vf { width: 18px; height: 18px; fill: #1d9bf0; stroke: var(--ln); stroke-width: 1.2; }
+  .online-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font: 700 11px 'JetBrains Mono', monospace; background: var(--ok); color: #000;
+    padding: 4px 8px; border: 2px solid var(--ln); box-shadow: var(--sh-sm); text-transform: uppercase;
+  }
+  .online-badge .dot { width: 8px; height: 8px; background: #000; animation: blink 1.2s infinite; }
+  @keyframes blink { 50% { opacity: 0.2; } }
+
+  .header { margin-bottom: 20px; }
+  h1 { font-size: 32px; text-transform: uppercase; font-weight: 700; letter-spacing: -1px; line-height: 1.1; margin-bottom: 8px; }
+  .sub { font: 700 12px 'JetBrains Mono', monospace; color: var(--mut); text-transform: uppercase; background: var(--yl); display: inline-block; padding: 4px 8px; border: 2px solid var(--ln); box-shadow: var(--sh-sm); }
+
+  .page { display: none; animation: slideUp 0.25s ease; }
+  .page.active { display: block; }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .platform-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 24px;
+  }
+  @media(min-width: 500px) { .platform-grid { grid-template-columns: repeat(3, 1fr); } }
+  .platform-card {
+    background: var(--cd); border: var(--bd); box-shadow: var(--sh); padding: 14px;
+    cursor: pointer; transition: transform .12s, box-shadow .12s, background .15s;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .platform-card:hover { background: var(--yl); transform: translate(-2px, -2px); box-shadow: 8px 8px 0 var(--ln); }
+  .platform-card:active { transform: translate(3px, 3px); box-shadow: none; }
+  .platform-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+  .platform-icon {
+    width: 42px; height: 42px; background: var(--ac); color: #fff;
+    border: var(--bd); box-shadow: var(--sh-sm); display: grid; place-items: center;
+  }
+  .platform-icon svg { width: 24px; height: 24px; fill: currentColor; }
+  .platform-name { font-size: 14px; font-weight: 700; text-transform: uppercase; }
+  .platform-desc { font: 600 11px 'JetBrains Mono', monospace; color: var(--mut); }
+
+  .back-btn {
+    background: var(--cd); color: var(--fg); border: var(--bd); padding: 10px 16px;
+    font: 700 12px 'JetBrains Mono', monospace; text-transform: uppercase; cursor: pointer;
+    box-shadow: var(--sh-sm); margin-bottom: 20px; display: inline-flex; align-items: center; gap: 8px;
+    transition: all 0.1s;
+  }
+  .back-btn:hover { background: var(--yl); }
+  .back-btn:active { transform: translate(2px, 2px); box-shadow: none; }
+
+  .input-group { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+  @media(min-width: 500px) { .input-group { flex-direction: row; } }
+  input[type="text"] {
+    flex: 1; padding: 16px; border: var(--bd); background: #fff; font-weight: 700; outline: none;
+    font-family: 'JetBrains Mono', monospace; font-size: 14px; box-shadow: inset 3px 3px 0 rgba(0,0,0,0.05); width: 100%;
+  }
+  input[type="text"]:focus { background: var(--yl); box-shadow: inset 3px 3px 0 rgba(0,0,0,0.15); }
+
+  button.btn-go {
+    background: var(--ac); color: #fff; border: var(--bd); padding: 16px 28px; font-weight: 700;
+    text-transform: uppercase; cursor: pointer; box-shadow: var(--sh-sm); transition: all 0.1s;
+    font-family: 'JetBrains Mono', monospace; font-size: 14px;
+  }
+  button.btn-go:hover { background: #ff3b14; transform: translate(-1px, -1px); box-shadow: 4px 4px 0 #000; }
+  button.btn-go:active { transform: translate(3px, 3px); box-shadow: none; }
+  button.btn-go:disabled { background: #ccc; color: #666; cursor: not-allowed; box-shadow: none; transform: translate(3px, 3px); }
+
+  .card-res { border: var(--bd); background: #fff; box-shadow: var(--sh-sm); padding: 16px; margin-bottom: 20px; }
+  .profile-head { display: flex; gap: 16px; align-items: center; border-bottom: 2px dashed var(--ln); padding-bottom: 16px; margin-bottom: 16px; flex-wrap: wrap; }
+  .profile-head img { width: 80px; height: 80px; border: var(--bd); object-fit: cover; box-shadow: var(--sh-sm); background: #eee; }
+  .profile-head .name { font-size: 20px; font-weight: 700; text-transform: uppercase; line-height: 1.1; display: flex; align-items: center; gap: 6px; }
+  .profile-head .uid { font: 700 12px 'JetBrains Mono', monospace; color: var(--mut); margin-top: 4px; }
+
+  .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
+  @media(min-width: 400px) { .stat-grid { grid-template-columns: repeat(3, 1fr); } }
+  .stat-item { border: 2px solid var(--ln); background: var(--bg); padding: 8px; box-shadow: 2px 2px 0 #000; }
+  .stat-item .label { font: 700 10px 'JetBrains Mono', monospace; color: var(--mut); text-transform: uppercase; }
+  .stat-item .val { font-size: 15px; font-weight: 700; margin-top: 2px; word-break: break-word; }
+
+  .bio-box { border: 2px solid var(--ln); background: var(--yl); padding: 10px; font: 700 12px 'JetBrains Mono', monospace; margin-bottom: 16px; word-break: break-word; }
+
+  /* Badge Verified / Public / Private (Bukan Emoji) */
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font: 700 11px 'JetBrains Mono', monospace; text-transform: uppercase;
+    padding: 3px 8px; border: 2px solid var(--ln); box-shadow: 2px 2px 0 var(--ln);
+  }
+  .badge-verified { background: #1d9bf0; color: #fff; }
+  .badge-public { background: var(--ok); color: #000; }
+  .badge-private { background: var(--ac); color: #fff; }
+  .badge-no { background: var(--bg); color: var(--fg); }
+  .badge svg { width: 12px; height: 12px; fill: currentColor; flex: none; }
+
+  .loader { display: none; text-align: center; font: 700 14px 'JetBrains Mono', monospace; margin: 24px 0; text-transform: uppercase; }
+  .error-msg { display: none; background: #ffcccc; border: var(--bd); padding: 16px; font: 700 13px 'JetBrains Mono', monospace; color: #000; margin-top: 24px; text-align: center; box-shadow: var(--sh-sm); text-transform: uppercase; }
+</style>
+</head>
+<body>
+
+<div class="box">
+  <div class="brand-top">
+    <div class="brand-left">
+      <div class="avatar">
+        <img src="https://clooud.my.id/uploder/uploads/vpuzUn.jpg" alt="IqbalDev" onerror="this.style.display='none'; this.parentElement.innerText='IQ';">
+      </div>
+      <div class="brand-name">
+        IqbalDev
+        <svg class="vf" viewBox="0 0 24 24"><polygon points="12.00,1.00 14.36,3.21 17.50,2.47 18.43,5.57 21.53,6.50 20.79,9.64 23.00,12.00 20.79,14.36 21.53,17.50 18.43,18.43 17.50,21.53 14.36,20.79 12.00,23.00 9.64,20.79 6.50,21.53 5.57,18.43 2.47,17.50 3.21,14.36 1.00,12.00 3.21,9.64 2.47,6.50 5.57,5.57 6.50,2.47 9.64,3.21"/><path d="M7.6 12.4l3.2 3.2 5.8-6.6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter"/></svg>
+      </div>
+    </div>
+    <div class="online-badge"><div class="dot"></div> Online</div>
+  </div>
+
+  <!-- HALAMAN 1: MENU -->
+  <div id="pageMenu" class="page active">
+    <div class="header">
+      <h1>Stalker Tools</h1>
+      <div class="sub">Pilih Platform</div>
+    </div>
+
+    <div class="platform-grid" id="platformGrid">
+      <div class="platform-card" data-target="tiktok">
+        <div class="platform-head">
+          <div class="platform-icon">
+            <svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
+          </div>
+        </div>
+        <div class="platform-name">TikTok</div>
+        <div class="platform-desc">Stalk Akun</div>
+      </div>
+
+      <div class="platform-card" data-target="instagram">
+        <div class="platform-head">
+          <div class="platform-icon">
+            <svg viewBox="0 0 24 24"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg>
+          </div>
+        </div>
+        <div class="platform-name">Instagram</div>
+        <div class="platform-desc">Stalk Akun</div>
+      </div>
+
+      <div class="platform-card" data-target="freefire">
+        <div class="platform-head">
+          <div class="platform-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 2L4 7v10l8 5 8-5V7l-8-5zm0 2.5L17.5 8 12 11.5 6.5 8 12 4.5zm-6 5.8l5 3.1v6.2l-5-3.1V10.3zm12 0v6.2l-5 3.1v-6.2l5-3.1z"/></svg>
+          </div>
+        </div>
+        <div class="platform-name">Free Fire</div>
+        <div class="platform-desc">Cek UID</div>
+      </div>
+
+      <div class="platform-card" data-target="ml">
+        <div class="platform-head">
+          <div class="platform-icon">
+            <svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM6 6v12h12V6H6zm2 2h8v2H8V8zm0 4h8v2H8v-2zm0 4h5v2H8v-2z"/></svg>
+          </div>
+        </div>
+        <div class="platform-name">Mobile Legends</div>
+        <div class="platform-desc">Cek ID & Zone</div>
+      </div>
+
+      <div class="platform-card" data-target="roblox">
+        <div class="platform-head">
+          <div class="platform-icon">
+            <svg viewBox="0 0 24 24"><path d="M5.2 2.7l14.8 3.2c.6.1 1 .7.9 1.3L17 20.3c-.1.6-.7 1-1.3.9L2.5 18c-.6-.1-1-.7-.9-1.3L5.2 2.7zm4.3 5.8L8 15l5 1.1 1.5-6.5-5-1.1z"/></svg>
+          </div>
+        </div>
+        <div class="platform-name">Roblox</div>
+        <div class="platform-desc">Cek Username</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HALAMAN 2: INPUT & HASIL -->
+  <div id="pageAction" class="page">
+    <button class="back-btn" onclick="kembali()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      Kembali
+    </button>
+
+    <div class="header">
+      <h1 id="pageTitle">Platform</h1>
+      <div class="sub" id="pageSub">Masukin Username / ID</div>
+    </div>
+
+    <div class="input-group" id="inputGroup">
+      <input type="text" id="inputValue" placeholder="Masukin username / ID..." autocomplete="off">
+      <button class="btn-go" id="btnGo" onclick="prosesStalker()">Stalker</button>
+    </div>
+
+    <div class="loader" id="loader">Mencari data...</div>
+    <div class="error-msg" id="errorMsg"></div>
+
+    <div id="result"></div>
+  </div>
+</div>
+
+<script>
+  let currentTarget = '';
+
+  const pageMenu = document.getElementById('pageMenu');
+  const pageAction = document.getElementById('pageAction');
+  const platformGrid = document.getElementById('platformGrid');
+  const pageTitle = document.getElementById('pageTitle');
+  const pageSub = document.getElementById('pageSub');
+  const inputGroup = document.getElementById('inputGroup');
+  const inputVal = document.getElementById('inputValue');
+  const btnGo = document.getElementById('btnGo');
+  const loader = document.getElementById('loader');
+  const errMsg = document.getElementById('errorMsg');
+  const resDiv = document.getElementById('result');
+
+  const platformNames = {
+    tiktok: 'TikTok Stalker',
+    instagram: 'Instagram Stalker',
+    freefire: 'Free Fire Stalker',
+    ml: 'Mobile Legends Stalker',
+    roblox: 'Roblox Stalker'
+  };
+
+  platformGrid.addEventListener('click', (e) => {
+    const card = e.target.closest('.platform-card');
+    if (!card) return;
+
+    currentTarget = card.dataset.target;
+    pageMenu.classList.remove('active');
+    pageAction.classList.add('active');
+
+    pageTitle.textContent = platformNames[currentTarget];
+    pageSub.textContent = 'Masukin Username / ID';
+
+    inputVal.value = '';
+    resDiv.style.display = 'none';
+    errMsg.style.display = 'none';
+    loader.style.display = 'none';
+
+    inputGroup.innerHTML = '';
+
+    if (currentTarget === 'ml') {
+      inputVal.placeholder = 'ID ML';
+      const zoneInput = document.createElement('input');
+      zoneInput.type = 'text';
+      zoneInput.id = 'zoneValue';
+      zoneInput.placeholder = 'Zone ID';
+      zoneInput.style.cssText = 'flex:1;padding:16px;border:var(--bd);background:#fff;font-weight:700;outline:none;font-family:"JetBrains Mono",monospace;font-size:14px;box-shadow:inset 3px 3px 0 rgba(0,0,0,0.05);width:100%;';
+      inputGroup.append(inputVal, zoneInput, btnGo);
+    } else {
+      if (currentTarget === 'tiktok') inputVal.placeholder = 'Username TikTok (tanpa @)';
+      if (currentTarget === 'instagram') inputVal.placeholder = 'Username Instagram';
+      if (currentTarget === 'freefire') inputVal.placeholder = 'UID Free Fire';
+      if (currentTarget === 'roblox') inputVal.placeholder = 'Username Roblox';
+      inputGroup.append(inputVal, btnGo);
+    }
+  });
+
+  function kembali() {
+    pageAction.classList.remove('active');
+    pageMenu.classList.add('active');
+    resDiv.style.display = 'none';
+    errMsg.style.display = 'none';
+    loader.style.display = 'none';
+    inputVal.value = '';
+  }
+
+  async function prosesStalker() {
+    const val = inputVal.value.trim();
+    if (!currentTarget) { alert('Pilih platform dulu bre!'); return; }
+    if (!val) { alert('Masukin username/ID dulu bre!'); return; }
+
+    btnGo.disabled = true;
+    btnGo.innerText = 'Loading...';
+    resDiv.style.display = 'none';
+    errMsg.style.display = 'none';
+    loader.style.display = 'block';
+
+    let apiUrl = '';
+
+    try {
+      if (currentTarget === 'tiktok') {
+        apiUrl = `https://api.nexadev.my.id/api/tiktokstalker?username=${encodeURIComponent(val)}`;
+      } else if (currentTarget === 'instagram') {
+        apiUrl = `https://api.nexadev.my.id/api/instagramstalker?username=${encodeURIComponent(val)}`;
+      } else if (currentTarget === 'freefire') {
+        apiUrl = `https://api.nexadev.my.id/api/ff?id=${encodeURIComponent(val)}`;
+      } else if (currentTarget === 'roblox') {
+        apiUrl = `https://api.nexadev.my.id/api/roblox?username=${encodeURIComponent(val)}`;
+      } else if (currentTarget === 'ml') {
+        const zoneVal = document.getElementById('zoneValue').value.trim();
+        if (!zoneVal) { alert('Zone ID ML diisi juga bre!'); btnGo.disabled = false; btnGo.innerText = 'Stalker'; loader.style.display = 'none'; return; }
+        apiUrl = `https://api.nexadev.my.id/api/ml?id=${encodeURIComponent(val)}&zone=${encodeURIComponent(zoneVal)}`;
+      }
+
+      const response = await fetch(apiUrl);
+      const data = await response.json();
+      loader.style.display = 'none';
+
+      if (!data.status && !data.ok) {
+        throw new Error(data.message || 'Data tidak ditemukan / API error');
+      }
+
+      if (currentTarget === 'tiktok' || currentTarget === 'instagram') {
+        renderSosmed(data.data, currentTarget);
+      } else if (currentTarget === 'freefire') {
+        renderFF(data.profile);
+      } else if (currentTarget === 'ml') {
+        renderML(data.data);
+      } else if (currentTarget === 'roblox') {
+        renderRoblox(data.data);
+      }
+
+      resDiv.style.display = 'block';
+
+    } catch (error) {
+      loader.style.display = 'none';
+      errMsg.innerText = 'Gagal: ' + error.message;
+      errMsg.style.display = 'block';
+    } finally {
+      btnGo.disabled = false;
+      btnGo.innerText = 'Stalker';
+    }
+  }
+
+  // Bikin badge SVG biar gak pake emoji HP
+  const iconVerified = `<svg viewBox="0 0 24 24"><polygon points="12.00,1.00 14.36,3.21 17.50,2.47 18.43,5.57 21.53,6.50 20.79,9.64 23.00,12.00 20.79,14.36 21.53,17.50 18.43,18.43 17.50,21.53 14.36,20.79 12.00,23.00 9.64,20.79 6.50,21.53 5.57,18.43 2.47,17.50 3.21,14.36 1.00,12.00 3.21,9.64 2.47,6.50 5.57,5.57 6.50,2.47 9.64,3.21"/><path d="M7.6 12.4l3.2 3.2 5.8-6.6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter"/></svg>`;
+  const iconPublic = `<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm6.93 9h-3a15.6 15.6 0 0 0-1.38-5.1A8 8 0 0 1 18.93 11zM12 4a13.6 13.6 0 0 1 1.9 7h-3.8A13.6 13.6 0 0 1 12 4zM5.07 13h3a15.6 15.6 0 0 0 1.38 5.1A8 8 0 0 1 5.07 13zm3-2h-3A8 8 0 0 1 9.45 5.9 15.6 15.6 0 0 0 8.07 11zM12 20a13.6 13.6 0 0 1-1.9-7h3.8A13.6 13.6 0 0 1 12 20zm2.55-1.9A15.6 15.6 0 0 0 15.93 13h3a8 8 0 0 1-4.38 5.1z"/></svg>`;
+  const iconLock = `<svg viewBox="0 0 24 24"><path d="M17 10h-1V7a4 4 0 0 0-8 0v3H7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2zm-7-3a2 2 0 0 1 4 0v3h-4V7zm7 12H7v-7h10v7z"/></svg>`;
+  const iconX = `<svg viewBox="0 0 24 24"><path d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7 4.3 4.3 10.6 10.6 16.9 4.3z"/></svg>`;
+
+  function renderSosmed(d, type) {
+    const verifiedBadge = d.verified
+      ? `<span class="badge badge-verified">${iconVerified} Verified</span>`
+      : `<span class="badge badge-no">${iconX} Not Verified</span>`;
+
+    const privateBadge = d.private
+      ? `<span class="badge badge-private">${iconLock} Private</span>`
+      : `<span class="badge badge-public">${iconPublic} Public</span>`;
+
+    resDiv.innerHTML = `
+      <div class="card-res">
+        <div class="profile-head">
+          <img src="${d.photo || 'https://via.placeholder.com/80'}" alt="Profile">
+          <div>
+            <div class="name">${d.name || d.username}</div>
+            <div class="uid">@${d.username} • ID: ${d.id}</div>
+          </div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-item"><div class="label">Posts</div><div class="val">${d.posts ?? '-'}</div></div>
+          <div class="stat-item"><div class="label">Followers</div><div class="val">${d.followers ?? '-'}</div></div>
+          <div class="stat-item"><div class="label">Following</div><div class="val">${d.following ?? '-'}</div></div>
+          <div class="stat-item"><div class="label">Likes</div><div class="val">${d.likes ?? '-'}</div></div>
+          <div class="stat-item"><div class="label">Status</div><div class="val" style="display:flex;flex-wrap:wrap;gap:6px">${verifiedBadge}${privateBadge}</div></div>
+        </div>
+        ${d.bio ? `<div class="bio-box">Bio: ${d.bio}</div>` : ''}
+      </div>
+    `;
+  }
+
+  function renderFF(p) {
+    resDiv.innerHTML = `
+      <div class="card-res">
+        <div class="profile-head">
+          <img src="${p.avatar?.url || 'https://via.placeholder.com/80'}" alt="FF Avatar">
+          <div>
+            <div class="name">${p.nickname || 'Tanpa Nama'}</div>
+            <div class="uid">UID: ${p.uid} • Level ${p.level}</div>
+          </div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-item"><div class="label">Likes</div><div class="val">${p.likesText || p.likes}</div></div>
+          <div class="stat-item"><div class="label">Server</div><div class="val">${p.server}</div></div>
+          <div class="stat-item"><div class="label">Prime</div><div class="val">Level ${p.prime?.level ?? '-'}</div></div>
+          <div class="stat-item"><div class="label">BR Rank</div><div class="val">${p.ranks?.br?.pointsText || '-'} pts</div></div>
+          <div class="stat-item"><div class="label">CS Rank</div><div class="val">${p.ranks?.cs?.tier || '-'} (${p.ranks?.cs?.star ?? 0}★)</div></div>
+          <div class="stat-item"><div class="label">Credit Score</div><div class="val">${p.creditScore?.value ?? '-'}</div></div>
+          <div class="stat-item"><div class="label">Estimasi Topup</div><div class="val">${p.estimate?.text || '-'}</div></div>
+          <div class="stat-item"><div class="label">Akun Dibuat</div><div class="val">${p.dates?.createdAtText || '-'}</div></div>
+          <div class="stat-item"><div class="label">Last Login</div><div class="val">${p.dates?.lastLoginAtText || '-'}</div></div>
+        </div>
+        ${p.signature ? `<div class="bio-box">Signature: ${p.signature}</div>` : ''}
+      </div>
+    `;
+  }
+
+  function renderML(d) {
+    resDiv.innerHTML = `
+      <div class="card-res">
+        <div class="profile-head">
+          <img src="https://via.placeholder.com/80?text=ML" alt="ML">
+          <div>
+            <div class="name">${d.username || 'Tanpa Nama'}</div>
+            <div class="uid">Region: ${d.region || 'ID'}</div>
+          </div>
+        </div>
+        <div class="bio-box">Mobile Legends Account Found</div>
+      </div>
+    `;
+  }
+
+  function renderRoblox(d) {
+    const bannedBadge = d.isBanned
+      ? `<span class="badge badge-private">${iconX} Banned</span>`
+      : `<span class="badge badge-public">${iconPublic} Active</span>`;
+    const verifiedBadge = d.hasVerifiedBadge
+      ? `<span class="badge badge-verified">${iconVerified} Verified</span>`
+      : `<span class="badge badge-no">${iconX} Not Verified</span>`;
+
+    resDiv.innerHTML = `
+      <div class="card-res">
+        <div class="profile-head">
+          <img src="${d.avatar || 'https://via.placeholder.com/80'}" alt="Roblox">
+          <div>
+            <div class="name">${d.displayName || d.name}</div>
+            <div class="uid">ID: ${d.id} • @${d.name}</div>
+          </div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-item"><div class="label">Friends</div><div class="val">${d.friends ?? '-'}</div></div>
+          <div class="stat-item"><div class="label">Followers</div><div class="val">${d.followers ?? '-'}</div></div>
+          <div class="stat-item"><div class="label">Followings</div><div class="val">${d.followings ?? '-'}</div></div>
+          <div class="stat-item"><div class="label">Status</div><div class="val" style="display:flex;flex-wrap:wrap;gap:6px">${bannedBadge}${verifiedBadge}</div></div>
+          <div class="stat-item"><div class="label">Dibuat</div><div class="val">${new Date(d.created).toLocaleDateString('id-ID')}</div></div>
+        </div>
+        <div class="bio-box">Total Games: ${d.games?.length || 0} • Badges: ${d.badges?.length || 0}</div>
+      </div>
+    `;
+  }
+</script>
+</body>
+</html>
